@@ -213,7 +213,13 @@ enum SelfTest {
             let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
             let numbers = list.filter { ($0[kCGWindowLayer as String] as? Int ?? 99) <= 3 }.compactMap { $0[kCGWindowNumber as String] as? Int }
             expect(numbers.first == live.testWindow.windowNumber, "editor opens above every other window (in front: \(inFront))")
-            expect(live.testWindow.isKeyWindow, "editor takes key presses (in front: \(inFront))")
+            expect(live.testWindow.isKeyWindow, "editor takes key presses (in front: \(inFront), app active: \(NSApp.isActive))")
+            func press(_ key: String, _ code: UInt16, _ flags: NSEvent.ModifierFlags) {
+                NSApp.sendEvent(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: live.testWindow.windowNumber,
+                                                 context: nil, characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code)!)
+            }
+            press("r", 15, [])
+            expect(live.testCanvas.tool == .box, "tool keys work (in front: \(inFront))")
             expect((NSApp.activationPolicy() == .regular) == !inFront, "Dock icon only when not in front")
             let hidden = Editor.hideForCapture()
             expect(hidden.count == 1 && !live.testWindow.isVisible, "editor leaves the screen for a capture")

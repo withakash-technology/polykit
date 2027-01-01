@@ -48,8 +48,8 @@ final class Editor: NSObject, NSWindowDelegate {
     }
 
     private func bringForward() {
-        // macOS may refuse to activate an app without a Dock icon. This puts the window in front anyway.
-        NSApp.activate()
+        // A floating editor works without making Polykit the active app, and asking for that can cost it the keyboard.
+        if !Settings.editorInFront { NSApp.activate() }
         window.orderFrontRegardless()
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(canvas)
@@ -71,9 +71,8 @@ final class Editor: NSObject, NSWindowDelegate {
         let bar: CGFloat = 46, edge = Self.margin * 2
         let size = CGSize(width: min(max(shot.size.width + edge, 800), area.width * 0.9),
                           height: min(max(shot.size.height + edge, 260) + bar * 2, area.height * 0.88))
-        var style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
-        // Takes key presses at once, even if macOS keeps another app active.
-        if Settings.editorInFront { style.insert(.nonactivatingPanel) }
+        // Non-activating: it takes key presses at once, even if macOS keeps another app active.
+        let style: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable, .nonactivatingPanel]
         window = EditorWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: style, backing: .buffered, defer: false)
         super.init()
         window.isReleasedWhenClosed = false

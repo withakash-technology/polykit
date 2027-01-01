@@ -69,6 +69,24 @@ enum HeadphoneBattery {
     }
 }
 
+@MainActor
+enum Restart {
+    static let flag = "--restarted"
+
+    static func now() {
+        // Started by the login agent: it starts the app again after any exit that isn't clean.
+        if ProcessInfo.processInfo.environment["XPC_SERVICE_NAME"] == LoginItem.label, LoginItem.isEnabled { exit(1) }
+        let config = NSWorkspace.OpenConfiguration()
+        config.createsNewApplicationInstance = true
+        config.arguments = [flag]
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: config) { app, _ in
+            DispatchQueue.main.async {
+                if app == nil { HUD.show("Couldn't restart. Quit Polykit and open it again.", symbol: "exclamationmark.triangle") } else { exit(0) }
+            }
+        }
+    }
+}
+
 /// A LaunchAgent opens the app at login and also brings it back after a crash. A normal Quit stays quit.
 enum LoginItem {
     static let label = "com.akash.polykit"

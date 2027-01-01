@@ -27,7 +27,7 @@ Needs macOS 15.4 or later on Apple silicon.
 
 1. Download `Polykit.zip` from [Releases](../../releases/latest), open it, and move Polykit to Applications.
 2. Open it. Apple hasn't checked this app, so macOS blocks it the first time. Go to System Settings → Privacy & Security and choose **Open Anyway**.
-3. Take a screenshot. When macOS asks, turn on Polykit under Screen Recording, then reopen Polykit.
+3. Take a screenshot. When macOS asks, turn on Polykit under Screen Recording and choose **Quit & Reopen**.
 
 ## Shortcuts
 

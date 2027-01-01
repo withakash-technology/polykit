@@ -12,7 +12,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The first copy holds this lock until it ends, so two copies starting together can't both give up.
         let lock = Storage.folder("").appending(path: "lock").path
-        if open(lock, O_CREAT | O_RDWR | O_EXLOCK | O_NONBLOCK | O_CLOEXEC, 0o600) < 0, errno == EWOULDBLOCK { exit(0) }
+        var tries = CommandLine.arguments.contains(Restart.flag) ? 50 : 1 // After a restart the old copy may need a moment to end.
+        while open(lock, O_CREAT | O_RDWR | O_EXLOCK | O_NONBLOCK | O_CLOEXEC, 0o600) < 0, errno == EWOULDBLOCK {
+            tries -= 1
+            if tries == 0 { exit(0) }
+            usleep(100_000)
+        }
 
         NSApp.mainMenu = makeMainMenu()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)

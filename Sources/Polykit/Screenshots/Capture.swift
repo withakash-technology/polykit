@@ -59,16 +59,33 @@ final class Capture {
         return Shot(image: try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config), scale: scale)
     }
 
+    private var asked = false
+
+    /// The first time, macOS shows its own question, so this adds only a hint. After that the switch is probably on,
+    /// but macOS gives the permission only to a newly started app. So this offers a restart.
     private func askForPermission() {
-        CGRequestScreenCaptureAccess()
+        guard asked else {
+            asked = true
+            CGRequestScreenCaptureAccess()
+            HUD.show("Turn on Polykit under Screen Recording", symbol: "lock")
+            return
+        }
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = "Polykit needs Screen Recording access"
-        alert.informativeText = "Turn on Polykit in System Settings → Privacy & Security → Screen Recording, then reopen Polykit."
+        alert.messageText = "Polykit can't see the screen yet"
+        alert.informativeText = """
+            If Polykit is on under Screen Recording, restart it.
+
+            If it still doesn't work after that, select Polykit in the list, remove it with −, and take a screenshot again.
+            """
+        alert.addButton(withTitle: "Restart Polykit")
         alert.addButton(withTitle: "Open Settings")
-        alert.addButton(withTitle: "Later")
-        if alert.runModal() == .alertFirstButtonReturn {
+        alert.addButton(withTitle: "Cancel")
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: Restart.now()
+        case .alertSecondButtonReturn:
             NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+        default: break
         }
     }
 
