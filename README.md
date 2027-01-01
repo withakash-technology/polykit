@@ -76,3 +76,7 @@ Sources/Polykit/
 Scripts/        build and install
 Brand/logo/     logo files and how to use them
 ```
+
+## License
+
+[MIT](LICENSE)
