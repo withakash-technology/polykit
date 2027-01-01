@@ -1,0 +1,8 @@
+.build/
+dist/
+.DS_Store
+__pycache__/
+
+# Early logo ideas, kept on this Mac only
+Brand/archive/
+Brand/concepts/
